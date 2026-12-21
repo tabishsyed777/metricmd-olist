@@ -1,0 +1,22 @@
+name: late_delivery_rate
+label: Late delivery rate
+description: Share of delivered orders that arrived after the promised date.
+kind: ratio
+unit: ratio
+direction: lower_is_better
+grain: [day]
+dimensions: [state, category, payment_type]
+allowed_dimensions: [state, category, payment_type]
+hierarchies:
+  geography: [state]
+  product: [category]
+  payment: [payment_type]
+sql: |
+  SELECT
+      CAST(order_date AS DATE) AS date
+      {dim_select},
+      SUM(CASE WHEN delivered AND late THEN 1 ELSE 0 END) AS numerator,
+      SUM(CASE WHEN delivered THEN 1 ELSE 0 END)          AS denominator
+  FROM fact_orders
+  WHERE order_date BETWEEN ? AND ? {filter_sql}
+  GROUP BY ALL

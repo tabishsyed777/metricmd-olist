@@ -1,0 +1,28 @@
+[project]
+name = "metricmd"
+version = "0.1.0"
+description = "Autonomous KPI root-cause analysis over Olist e-commerce data"
+requires-python = ">=3.11"
+dependencies = [
+  "duckdb>=1.0",
+  "pandas>=2.0",
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "statsmodels>=0.14",
+  "PyYAML>=6.0",
+  "pydantic>=2.0",
+  "langgraph>=0.2",
+  "starlette>=0.37",
+  "uvicorn>=0.30",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"

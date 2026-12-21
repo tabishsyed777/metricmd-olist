@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MetricMD · KPI root-cause analysis</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <span class="brand-mark">M</span>
+      <span>
+        <strong>MetricMD</strong>
+        <small>autonomous KPI root-cause analysis</small>
+      </span>
+    </a>
+    <nav class="nav">
+      <a href="#/">Overview</a>
+      <a href="#/scorecard">Scorecard</a>
+      <a href="#/tasks">Task adapter</a>
+    </nav>
+    <button class="btn btn-primary" id="inject-open">＋ Inject incident</button>
+  </header>
+
+  <main id="app">
+    <div class="loading">Loading workspace…</div>
+  </main>
+
+  <div class="modal-backdrop hidden" id="inject-modal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>Inject an incident</h2>
+        <button class="icon-btn" id="inject-close" aria-label="close">✕</button>
+      </div>
+      <p class="muted">Runs the injector, the LangGraph investigation and the explainer on the live warehouse.</p>
+      <label class="field">
+        <span>Incident type</span>
+        <select id="inject-type">
+          <option value="">Random</option>
+          <option value="segment_drop">Segment drop</option>
+          <option value="price_change">Price change</option>
+          <option value="tracking_outage">Tracking outage</option>
+          <option value="mix_shift">Mix shift</option>
+          <option value="promotion_combo">Promotion + second cause</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Seed (optional)</span>
+        <input id="inject-seed" type="number" placeholder="e.g. 2024" />
+      </label>
+      <div class="modal-actions">
+        <button class="btn" id="inject-cancel">Cancel</button>
+        <button class="btn btn-primary" id="inject-run">Inject &amp; investigate</button>
+      </div>
+      <div class="inject-status muted" id="inject-status"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

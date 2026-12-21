@@ -1,0 +1,22 @@
+name: revenue
+label: Revenue
+description: Gross merchandise value (item price + freight) in BRL.
+kind: additive
+unit: BRL
+direction: higher_is_better
+grain: [day]
+dimensions: [state, category, payment_type]
+allowed_dimensions: [state, category, payment_type]
+hierarchies:
+  geography: [state]
+  product: [category]
+  payment: [payment_type]
+sql: |
+  SELECT
+      CAST(order_date AS DATE) AS date
+      {dim_select},
+      SUM(order_value)             AS numerator,
+      COUNT(DISTINCT order_id)     AS denominator
+  FROM fact_orders
+  WHERE order_date BETWEEN ? AND ? {filter_sql}
+  GROUP BY ALL
