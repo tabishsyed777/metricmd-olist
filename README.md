@@ -1,5 +1,35 @@
 # MetricMD · Olist KPI investigations
 
+<!-- LIVE_SITE_OVERVIEW:START -->
+## Live Demo & Web Showcase
+
+> **Live Site:** [https://tabishsyed777.github.io/metricmd-olist/](https://tabishsyed777.github.io/metricmd-olist/)  
+> *Separate real KPI shifts from mix effects & outages.*
+
+This repository includes a self-contained, zero-build static web showcase published automatically to **GitHub Pages** from [`site/`](site/) via [`.github/workflows/pages.yml`](.github/workflows/pages.yml).
+
+### What's Inside the Live Page
+- **Interactive Experience:** Olist benchmark scorecard (60.0% Top-1 accuracy vs 23.3% baseline, 98.3% data-issue accuracy), per-mechanism breakdown, and LangGraph node walkthrough.
+- **Architecture & Capabilities:** Animated end-to-end SVG pipeline diagram, core engineering guarantees, and intended buyer/user personas.
+- **Transparent Readiness & Quickstart:** Clear separation between verified local/benchmark evidence and remaining production milestones, plus copyable CLI setup commands.
+- **Production Frontend Standards:** Responsive desktop/tablet/mobile layout, `prefers-reduced-motion` support, light/dark readability, OpenGraph & Twitter Card metadata, canonical URL, inline SVG favicon, `robots.txt`, and optimized portrait loading (`loading="lazy"`, `decoding="async"`).
+- **Important Disclosure:** The GitHub Pages site runs entirely client-side as an interactive browser demo backed by real repository artifacts and rule models. Run the Python stack locally (see below) for full backend execution.
+
+### Deployment & Verification
+- **Source:** `site/index.html`, `site/assets/tabish-syed.jpg`, `site/robots.txt`, `site/.nojekyll`
+- **CI/CD:** `.github/workflows/pages.yml` deploys automatically on pushes to `main` touching `site/**` or the workflow file (`workflow_dispatch` supported).
+- **Manual Redeploy:** `gh workflow run pages.yml -R tabishsyed777/metricmd-olist --ref main`
+
+### About the Founder
+**Tabish Syed** — AI Agent Architect · Founder of MetricMD · Olist  
+- **Phone:** [+91 78750 12501](tel:+917875012501)  
+- **Email:** [tabishsyed05@gmail.com](mailto:tabishsyed05@gmail.com?subject=Inquiry%20%E2%80%94%20MetricMD%20%C2%B7%20Olist)  
+- **LinkedIn:** [linkedin.com/in/tabish-syed-52970325b](https://www.linkedin.com/in/tabish-syed-52970325b/)
+
+---
+<!-- LIVE_SITE_OVERVIEW:END -->
+
+
 **Did performance fall within customer segments, or did the order mix change?** MetricMD separates these effects and ranks explanations for the observed movement. Use the dashboard to inspect supporting evidence and the benchmark to compare rankings against seeded causes.
 
 The incidents are simulated on historical orders. The scores describe recovery of these injected changes.
