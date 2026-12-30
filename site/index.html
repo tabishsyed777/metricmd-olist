@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MetricMD — Autonomous KPI Root-Cause Analysis</title>
+  <meta name="description" content="Diagnose KPI changes in Olist e-commerce data with DuckDB, LangGraph, and seeded benchmark incidents." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root{--bg:#070c0a;--surface:#0e1714;--surface-2:#14211c;--border:#1d332b;--border-hi:#2c4d41;--text:#e6f5ef;--muted:#88ad9f;--dim:#597a6e;--accent:#34d399;--accent-soft:rgba(52,211,153,.13);--warn:#f59e0b;--font:"Inter",-apple-system,BlinkMacSystemFont,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+    *{box-sizing:border-box;margin:0;padding:0} html,body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5} a{color:inherit;text-decoration:none}
+    .suite-bar{border-bottom:1px solid var(--border);background:#050807;font-size:12px}
+    .suite-inner,.nav-inner,.container{max-width:1280px;margin:0 auto;padding:0 24px}
+    .suite-inner{padding:8px 24px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .suite-links{display:flex;gap:14px;flex-wrap:wrap}.suite-links a{color:var(--muted)}.suite-links a.active{color:var(--accent);font-weight:600}
+    header.nav{border-bottom:1px solid var(--border);background:rgba(7,12,10,.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:10}
+    .nav-inner{padding:14px 24px;display:flex;justify-content:space-between;align-items:center}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:700}.brand-mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,#34d399,#059669);display:grid;place-items:center;color:#031710;font-family:var(--mono);font-size:12px;font-weight:800}
+    .btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid var(--border-hi);background:var(--surface-2);color:var(--text)}
+    .hero{padding:46px 0 26px;display:grid;grid-template-columns:1.25fr .75fr;gap:24px;align-items:end}
+    .eyebrow{display:inline-flex;font-family:var(--mono);font-size:12px;color:var(--accent);background:var(--accent-soft);border:1px solid rgba(52,211,153,.3);padding:4px 10px;border-radius:999px;margin-bottom:12px}
+    h1{font-size:clamp(2rem,4vw,3rem);line-height:1.08;letter-spacing:-.03em;font-weight:800}
+    .hero p{color:var(--muted);margin-top:12px;font-size:16px}
+    .notice,.kpi,.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px}
+    .notice{font-size:13px;color:var(--muted)}.notice strong{color:var(--text)}
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 26px}
+    .kpi-label{font-size:12px;color:var(--muted)}.kpi-val{font-size:25px;font-weight:700;font-family:var(--mono);margin-top:6px}.kpi-sub{font-size:12px;color:var(--dim);margin-top:4px}
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    .card-title{font-size:15px;font-weight:700;margin-bottom:4px}.card-desc{font-size:13px;color:var(--muted);margin-bottom:14px}
+    .bar-row{display:grid;grid-template-columns:165px 1fr 56px;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+    .bar-track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+    .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#059669,#34d399)}
+    .kv{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(29,51,43,.6);font-size:13px}.kv:last-child{border-bottom:none}.kv span:first-child{color:var(--muted)}.kv code{font-family:var(--mono);font-size:12px}
+    footer{border-top:1px solid var(--border);margin-top:40px;padding:24px 0 40px;color:var(--dim);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+    @media(max-width:960px){.hero,.grid-2{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.kpis{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="suite-bar"><div class="suite-inner">
+    <span style="font-family:var(--mono);color:var(--dim)">INDUSTRIAL AI &amp; RESEARCH</span>
+    <nav class="suite-links">
+      <a href="https://tabishsyed777.github.io/plantpilot-cmapss/">PlantPilot</a>
+      <a href="https://tabishsyed777.github.io/agentgym/">AgentGym</a>
+      <a class="active" href="https://tabishsyed777.github.io/metricmd-olist/">MetricMD</a>
+      <a href="https://tabishsyed777.github.io/factory-vision-station/">Factory Vision</a>
+      <a href="https://tabishsyed777.github.io/gpu-queue-manager/">GPU Queue</a>
+    </nav>
+  </div></div>
+  <header class="nav"><div class="nav-inner">
+    <div class="brand"><div class="brand-mark">MD</div><span>MetricMD · Olist</span></div>
+    <a class="btn" href="https://github.com/tabishsyed777/metricmd-olist" target="_blank" rel="noopener">GitHub Repo</a>
+  </div></header>
+  <main class="container">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Analytics Intelligence · DuckDB + LangGraph</div>
+        <h1>Separate real KPI shifts<br />from mix effects &amp; outages.</h1>
+        <p>Deterministic STL anomaly detection, data-quality triage, exact rate/mix &amp; Shapley decomposition, and causal sanity checks—returning ranked root-cause explanations with confidence intervals.</p>
+      </div>
+      <div class="notice"><strong>Olist benchmark scorecard.</strong> 60 seeded incidents across 5 mechanism types plus 30 clean windows on the public Brazilian e-commerce dataset. Zero LLM required to run offline.</div>
+    </section>
+    <section class="kpis">
+      <div class="kpi"><div class="kpi-label">Top-1 cause accuracy</div><div class="kpi-val" style="color:var(--accent)">60.0%</div><div class="kpi-sub">+36.7pt lift vs 23.3% baseline</div></div>
+      <div class="kpi"><div class="kpi-label">Top-3 cause accuracy</div><div class="kpi-val">66.7%</div><div class="kpi-sub">vs 36.7% largest-segment baseline</div></div>
+      <div class="kpi"><div class="kpi-label">Data-issue accuracy</div><div class="kpi-val" style="color:var(--accent)">98.3%</div><div class="kpi-sub">100% recall · 2.1% false positives</div></div>
+      <div class="kpi"><div class="kpi-label">Median explanation time</div><div class="kpi-val">4.5s</div><div class="kpi-sub">Mean 5.9s across 60 incidents</div></div>
+    </section>
+    <section class="grid-2">
+      <div class="card">
+        <div class="card-title">Top-1 Accuracy by Incident Mechanism</div>
+        <div class="card-desc">Breakdown of the 60 seeded incidents reported in the repository README.</div>
+        <div class="bar-row"><span>Tracking outage</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span style="font-family:var(--mono)">100.0%</span></div>
+        <div class="bar-row"><span>Segment drop</span><div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div><span style="font-family:var(--mono)">66.7%</span></div>
+        <div class="bar-row"><span>Promotion + 2nd</span><div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div><span style="font-family:var(--mono)">66.7%</span></div>
+        <div class="bar-row"><span>Mix shift</span><div class="bar-track"><div class="bar-fill" style="width:33.3%;background:var(--warn)"></div></div><span style="font-family:var(--mono)">33.3%</span></div>
+        <div class="bar-row"><span>Price change</span><div class="bar-track"><div class="bar-fill" style="width:33.3%;background:var(--warn)"></div></div><span style="font-family:var(--mono)">33.3%</span></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Deterministic Investigation Pipeline</div>
+        <div class="card-desc">Exact execution sequence inside <code>src/metricmd/agents/graph.py</code>.</div>
+        <div class="kv"><span>1. anomaly_detector</span><code>STL + robust z window scan</code></div>
+        <div class="kv"><span>2. triage_agent</span><code>Freshness / nulls / dup keys</code></div>
+        <div class="kv"><span>3. decomposer</span><code>Rate/mix split + Shapley</code></div>
+        <div class="kv"><span>4. hypothesis_agent</span><code>Context store + flow checks</code></div>
+        <div class="kv"><span>5. test_hypotheses</span><code>DiD · statsmodels HC1 + BH</code></div>
+        <div class="kv"><span>6. explainer</span><code>Typed Pydantic Explanation</code></div>
+      </div>
+    </section>
+    <footer><span>MetricMD · Financial Intelligence Portfolio</span><a href="https://github.com/tabishsyed777/metricmd-olist" target="_blank" rel="noopener">github.com/tabishsyed777/metricmd-olist</a></footer>
+  </main>
+</body>
+</html>
