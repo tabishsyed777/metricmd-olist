@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+from threading import Lock
 from pathlib import Path
 
 from starlette.applications import Starlette
-from starlette.middleware.cors import CORSMiddleware
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Mount, Route
 from starlette.staticfiles import StaticFiles
@@ -22,7 +23,7 @@ from .config import (
     Settings,
 )
 from .dashboard import build_dashboard
-from .incidents import generate_one, load_context
+from .incidents import TYPE_CYCLE, generate_one, load_context
 from .metric_layer import load_metrics
 from .olist import load_base
 from .pipeline import investigate_incident, save_artifact
@@ -114,8 +115,31 @@ async def incidents_raw(request) -> JSONResponse:
 async def inject(request) -> JSONResponse:
     try:
         body = await request.json()
-    except Exception:  # noqa: BLE001
-        body = {}
+    except ValueError:
+        return JSONResponse({"error": "invalid JSON"}, status_code=400)
+    if not isinstance(body, dict) or set(body) - {"type", "seed"}:
+        return JSONResponse({"error": "expected type and seed fields"}, status_code=422)
+    seed = body.get("seed")
+    if seed is not None and (type(seed) is not int or not 0 <= seed <= 2**31 - 1):
+        return JSONResponse({"error": "invalid seed"}, status_code=422)
+    if body.get("type") is not None and body["type"] not in TYPE_CYCLE:
+        return JSONResponse({"error": "unknown incident type"}, status_code=422)
+    return await run_in_threadpool(_inject_sync, body)
+
+
+_writer = Lock()
+
+
+def _inject_sync(body: dict) -> JSONResponse:
+    if not _writer.acquire(blocking=False):
+        return JSONResponse({"error": "injection already running"}, status_code=409)
+    try:
+        return _build_incident(body)
+    finally:
+        _writer.release()
+
+
+def _build_incident(body: dict) -> JSONResponse:
     base = load_base()
     context = load_context()
     incident = generate_one(base, body.get("type"), body.get("seed"))
@@ -126,8 +150,13 @@ async def inject(request) -> JSONResponse:
 
 
 async def explain_task(request) -> JSONResponse:
-    body = await request.json()
-    result = run_task("explain this metric movement", body)
+    try:
+        body = await request.json()
+        if not isinstance(body, dict):
+            raise ValueError
+        result = await run_in_threadpool(run_task, "explain this metric movement", body)
+    except (ValueError, KeyError, TypeError):
+        return JSONResponse({"error": "invalid task"}, status_code=422)
     return JSONResponse(result.model_dump(mode="json"))
 
 
@@ -152,4 +181,6 @@ if WEB_DIR.exists():
     routes.append(Mount("/", app=StaticFiles(directory=str(WEB_DIR), html=True), name="web"))
 
 app = Starlette(routes=routes, exception_handlers={404: not_found})
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+from .access import OperatorAccess
+app.add_middleware(OperatorAccess)
+
