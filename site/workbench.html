@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MetricMD · Olist · Workbench</title><meta name="description" content="Two customer groups have fixed on-time rates of 95% and 75%. Change the share of orders in the faster group to see how the overall rate can move."><link rel="canonical" href="https://tabishsyed777.github.io/metricmd-olist/workbench.html"><link rel="stylesheet" href="site.css"></head><body><div class="wrap"><header class="mast"><a class="identity" href="index.html">MetricMD · Olist</a><nav class="menu"><a href="index.html" >Overview</a><a href="workbench.html" aria-current="page">Workbench</a><a href="engineering.html" >Engineering</a><a href="results.html" >Results</a></nav></header><main><h1>Incident results</h1><p class="lede">Set both shares equal, then lower the second. Compare the change with the incident categories in the benchmark.</p><div class="row"><span class="note">Browser simulation · Sample data only · Reload to start over</span><a class="btn" href="workbench.html">Restart demo</a></div><div class="reading"><article><h2>Adjust the inputs</h2><p>The weighted rate is 75% plus 20 percentage points times the faster group’s share. Here each group stays constant, so the entire movement comes from order mix.</p></article><article><h2>Interpretation</h2><p>The benchmark injects incidents into historical Olist data. A ranked explanation is a hypothesis. Check missing records and segment-level evidence before attributing a change.</p></article></div><form class="desk"><div class="row"><strong>Scenario calculator</strong><button type="reset">Reset</button></div><label>Earlier share (%)<output></output><input type="range" min="0" max="100" value="70"></label><label>Later share (%)<output></output><input type="range" min="0" max="100" value="35"></label><strong aria-live="polite" id="answer"></strong></form><script>
+{const form=document.querySelector('.desk');function recalc(){const [a,b]=Array.from(form.querySelectorAll('input'),el=>{el.previousElementSibling.textContent=el.value;return Number(el.value)});document.querySelector('#answer').textContent=((b-a)*0.2).toFixed(1)+' percentage points'}form.oninput=recalc;form.onreset=()=>requestAnimationFrame(recalc);recalc()}
+</script><section id="demo" class="band reveal">
+      <div class="section-head">
+        <span class="section-kicker">Interactive Experience</span>
+        
+        <p>Measured across 60 injected incidents and 30 clean windows on the real Olist Brazilian e-commerce dataset.</p>
+      </div>
+      
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Top-1 Accuracy by Mechanism</div>
+            <div class="card-desc">Breakdown from repository evaluation README.</div>
+            <div class="bar-row"><span>Tracking outage</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="mono">100.0%</span></div>
+            <div class="bar-row"><span>Segment drop</span><div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div><span class="mono">66.7%</span></div>
+            <div class="bar-row"><span>Promotion + 2nd</span><div class="bar-track"><div class="bar-fill" style="width:66.7%"></div></div><span class="mono">66.7%</span></div>
+            <div class="bar-row"><span>Mix shift</span><div class="bar-track"><div class="bar-fill" style="width:33.3%;background:linear-gradient(90deg,#d97706,#f59e0b)"></div></div><span class="mono">33.3%</span></div>
+            <div class="bar-row"><span>Price change</span><div class="bar-track"><div class="bar-fill" style="width:33.3%;background:linear-gradient(90deg,#d97706,#f59e0b)"></div></div><span class="mono">33.3%</span></div>
+          </div>
+          <div class="card">
+            <div class="card-title">LangGraph Investigation Nodes</div>
+            <div class="card-desc">Typed Pydantic output emitted by <code>src/metricmd/agents/graph.py</code>.</div>
+            <div class="kv"><span>1. anomaly_detector</span><code>STL + robust z scan</code></div>
+            <div class="kv"><span>2. triage_agent</span><code>Freshness / nulls / keys</code></div>
+            <div class="kv"><span>3. decomposer</span><code>Rate/mix + Shapley</code></div>
+            <div class="kv"><span>4. hypothesis_agent</span><code>Context + flow checks</code></div>
+            <div class="kv"><span>5. test_hypotheses</span><code>DiD · HC1 + BH corr</code></div>
+            <div class="kv"><span>6. explainer</span><code>Ranked Explanation</code></div>
+          </div>
+        </div>
+        
+    </section><a class="action" href="results.html">Review the evidence →</a></main><div class="end"><a href="index.html#founder">Tabish Syed</a><a href="https://github.com/tabishsyed777/metricmd-olist">GitHub ↗</a></div></div><script src="demo.js"></script></body></html>
